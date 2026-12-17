@@ -7,7 +7,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install deps
+      - name: Install dependencies
         run: sudo apt-get update && sudo apt-get install -y python3-pip openssl git
 
       - name: Setup pmbootstrap
@@ -15,9 +15,41 @@ jobs:
           git clone --depth=1 $(echo "https://postmarketos.org / postmarketOS / pmbootstrap.git" | tr -d ' ')
           sudo ln -s $(pwd)/pmbootstrap/pmbootstrap.py /usr/local/bin/pmbootstrap
 
-      - name: Check pmaports for sony-tuba and mt6755
+      - name: Init pmbootstrap and check mt6755 kernel
         run: |
           mkdir -p ~/.config
           pmbootstrap --details-to-stdout config work ~/.local/var/pmbootstrap
           pmbootstrap pull
-          find ~/.local/var/pmbootstrap/cache_git/pmaports -maxdepth 4 -iname "*tuba*" -o -iname "*mt6755*"
+          
+          PMAPORTS=~/.local/var/pmbootstrap/cache_git/pmaports
+          find "$PMAPORTS" -maxdepth 4 -iname "*mt6755*" -o -iname "*tuba*"
+          
+          mkdir -p "$PMAPORTS/device/testing/device-sony-tuba"
+          cp device-files/deviceinfo device-files/APKBUILD "$PMAPORTS/device/testing/device-sony-tuba/"
+          
+          # Копируем ваш DTS в дерево ядра при сборке, если пакет ядра существует
+          KPKG=$(find "$PMAPORTS" -maxdepth 3 -type d -name "linux-*mt6755*" | head -n 1)
+          if [ -n "$KPKG" ]; then
+            echo "Found kernel package: $KPKG"
+            cp dts/mt6755-sony-xperia-tuba.dts "$KPKG/"
+            sed -i 's|depends=".*"|depends="linux-postmarketos-mediatek-mt6755 mkbootimg postmarketos-base"|g' "$PMAPORTS/device/testing/device-sony-tuba/APKBUILD"
+          else
+            echo "No mt6755 kernel found, switching to linux-postmarketos-all"
+            sed -i 's|linux-postmarketos-mediatek-mt6755|linux-postmarketos-all|g' "$PMAPORTS/device/testing/device-sony-tuba/APKBUILD"
+          fi
+
+      - name: Configure and build TWRP zip
+        run: |
+          pmbootstrap config device sony-tuba
+          pmbootstrap config ui none
+          pmbootstrap config user user
+          pmbootstrap config extra_packages "nano,htop,usbutils"
+          
+          (echo "1234"; echo "1234") | pmbootstrap --details-to-stdout install --android-recovery-zip
+          pmbootstrap export
+
+      - name: Upload TWRP zip artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pmos-sony-tuba-twrp
+          path: /tmp/postmarketOS-export/pmos-sony-tuba.zip
