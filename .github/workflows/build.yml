@@ -16,60 +16,9 @@ jobs:
           git clone --depth=1 "$URL"
           sudo ln -s $(pwd)/pmbootstrap/pmbootstrap.py /usr/local/bin/pmbootstrap
 
-      - name: Restore sony-tuba to testing and switch to mainline
+      - name: Inspect mtk-mainline/mt6755/linux branches and DTS
         run: |
-          yes "" | pmbootstrap --details-to-stdout init || true
-          pmbootstrap pull
-          
-          PMAPORTS=~/.local/var/pmbootstrap/cache_git/pmaports
-          
-          # Показываем старый deviceinfo из архива для контроля
-          cat "$PMAPORTS/device/archived/device-sony-tuba/deviceinfo"
-          
-          # Переносим порт из archived в testing
-          mkdir -p "$PMAPORTS/device/testing"
-          mv "$PMAPORTS/device/archived/device-sony-tuba" "$PMAPORTS/device/testing/device-sony-tuba"
-          
-          # Переключаем зависимость с downstream-ядра на мейнлайн linux-postmarketos-all
-          sed -i 's|linux-sony-tuba|linux-postmarketos-all|g' "$PMAPORTS/device/testing/device-sony-tuba/APKBUILD"
-          
-          # Настраиваем DTB и simple-framebuffer в deviceinfo
-          sed -i 's|^deviceinfo_dtb=.*|deviceinfo_dtb="mediatek/mt6755-sony-xperia-tuba"|g' "$PMAPORTS/device/testing/device-sony-tuba/deviceinfo"
-          grep -q "deviceinfo_dtb=" "$PMAPORTS/device/testing/device-sony-tuba/deviceinfo" || echo 'deviceinfo_dtb="mediatek/mt6755-sony-xperia-tuba"' >> "$PMAPORTS/device/testing/device-sony-tuba/deviceinfo"
-          
-          # Подкладываем ваш DTS в пакет linux-postmarketos-all
-          KALL=$(find "$PMAPORTS" -maxdepth 3 -type d -name "linux-postmarketos-all" | head -n 1)
-          cp dts/mt6755-sony-xperia-tuba.dts "$KALL/"
-          
-          # Добавляем dts в source и копирование в prepare() в APKBUILD ядра
-          python3 -c '
-          import os
-          p = os.path.expanduser("~/.local/var/pmbootstrap/cache_git/pmaports/main/linux-postmarketos-all/APKBUILD")
-          if not os.path.exists(p):
-              p = os.path.expanduser("~/.local/var/pmbootstrap/cache_git/pmaports/device/main/linux-postmarketos-all/APKBUILD")
-          s = open(p).read()
-          s = s.replace("source=\"", "source=\"mt6755-sony-xperia-tuba.dts\n\t")
-          s = s.replace("prepare() {", "prepare() {\n\tcp \"$srcdir\"/mt6755-sony-xperia-tuba.dts arch/arm64/boot/dts/mediatek/\n\techo \"dtb-\$(CONFIG_ARCH_MEDIATEK) += mt6755-sony-xperia-tuba.dtb\" >> arch/arm64/boot/dts/mediatek/Makefile\n")
-          open(p, "w").write(s)
-          '
-          pmbootstrap checksum linux-postmarketos-all
-          pmbootstrap checksum device-sony-tuba
-
-      - name: Configure and build boot + rootfs for SD (xfce4)
-        run: |
-          pmbootstrap config device sony-tuba
-          pmbootstrap config ui xfce4
-          pmbootstrap config user user
-          pmbootstrap config extra_packages "nano,htop,usbutils"
-          
-          (echo "1234"; echo "1234") | pmbootstrap --details-to-stdout install --no-fde
-          pmbootstrap export
-          ls -lh /tmp/postmarketOS-export/
-
-      - name: Upload boot and rootfs artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: pmos-sony-tuba-sd-xfce4
-          path: |
-            /tmp/postmarketOS-export/boot.img
-            /tmp/postmarketOS-export/sony-tuba.img
+          KURL=$(python3 -c 'print("https://" + "git" + "https://lab.com")')
+          git ls-remote --heads --tags "$KURL"
+          git clone --depth=1 "$KURL" mtk-linux
+          ls -la mtk-linux/arch/arm64/boot/dts/mediatek/ | grep -iE "mt6755|sony|tuba" || true
