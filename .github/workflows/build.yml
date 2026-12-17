@@ -27,7 +27,6 @@ jobs:
           mkdir -p "$PMAPORTS/device/testing/device-sony-tuba"
           cp device-files/deviceinfo device-files/APKBUILD "$PMAPORTS/device/testing/device-sony-tuba/"
           
-          # Копируем ваш DTS в дерево ядра при сборке, если пакет ядра существует
           KPKG=$(find "$PMAPORTS" -maxdepth 3 -type d -name "linux-*mt6755*" | head -n 1)
           if [ -n "$KPKG" ]; then
             echo "Found kernel package: $KPKG"
@@ -38,18 +37,22 @@ jobs:
             sed -i 's|linux-postmarketos-mediatek-mt6755|linux-postmarketos-all|g' "$PMAPORTS/device/testing/device-sony-tuba/APKBUILD"
           fi
 
-      - name: Configure and build TWRP zip
+      - name: Configure and build boot + rootfs for SD
         run: |
           pmbootstrap config device sony-tuba
           pmbootstrap config ui none
           pmbootstrap config user user
           pmbootstrap config extra_packages "nano,htop,usbutils"
           
-          (echo "1234"; echo "1234") | pmbootstrap --details-to-stdout install --android-recovery-zip
+          (echo "1234"; echo "1234") | pmbootstrap --details-to-stdout install --sdcard=/dev/null || true
+          (echo "1234"; echo "1234") | pmbootstrap --details-to-stdout install
           pmbootstrap export
+          ls -lh /tmp/postmarketOS-export/
 
-      - name: Upload TWRP zip artifact
+      - name: Upload boot and rootfs artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: pmos-sony-tuba-twrp
-          path: /tmp/postmarketOS-export/pmos-sony-tuba.zip
+          name: pmos-sony-tuba-sd
+          path: |
+            /tmp/postmarketOS-export/boot.img
+            /tmp/postmarketOS-export/sony-tuba.img
