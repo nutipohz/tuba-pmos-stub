@@ -17,8 +17,7 @@ jobs:
 
       - name: Init pmbootstrap and check mt6755 kernel
         run: |
-          mkdir -p ~/.config
-          pmbootstrap --details-to-stdout config work ~/.local/var/pmbootstrap
+          yes "" | pmbootstrap --details-to-stdout init || true
           pmbootstrap pull
           
           PMAPORTS=~/.local/var/pmbootstrap/cache_git/pmaports
