@@ -102,7 +102,7 @@ jobs:
           
           # Восстанавливаем device-sony-tuba и настраиваем на наше ядро + append_dtb="true"
           mkdir -p "$PMAPORTS/device/testing/device-sony-tuba"
-          cp -r "$PMAPORTS/device/archived/device-sony-tuba"/* "$PMAPORTS/device/testing/device-sony-tuba/"
+          rm -rf "$PMAPORTS/device/testing/device-sony-tuba" && mv "$PMAPORTS/device/archived/device-sony-tuba" "$PMAPORTS/device/testing/device-sony-tuba"
           sed -i 's|linux-sony-tuba|linux-postmarketos-mediatek-mt6755|g' "$PMAPORTS/device/testing/device-sony-tuba/APKBUILD"
           
           DEVINFO="$PMAPORTS/device/testing/device-sony-tuba/deviceinfo"
