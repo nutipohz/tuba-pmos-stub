@@ -45,6 +45,7 @@ jobs:
           options="!strip !check !tracedeps pmb:cross-native pmb:kconfigcheck-community"
           makedepends="bison findutils flex installkernel openssl-dev perl sed xz zstd bash gmp-dev mpc1-dev mpfr-dev"
           source="linux-mt6755::git+$KURL"
+          builddir="$srcdir/linux-mt6755"
 
           prepare() {
           	default_prepare
@@ -110,6 +111,7 @@ jobs:
           echo 'deviceinfo_dtb="mediatek/mt6755-sony-xperia-tuba"' >> "$DEVINFO"
           echo 'deviceinfo_append_dtb="true"' >> "$DEVINFO"
           
+          pmbootstrap checksum linux-postmarketos-mediatek-mt6755
           pmbootstrap checksum device-sony-tuba
           pmbootstrap config device sony-tuba
           pmbootstrap config ui console
