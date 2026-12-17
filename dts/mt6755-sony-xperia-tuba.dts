@@ -8,16 +8,10 @@
 	model = "Sony Xperia XA (F3111)";
 	compatible = "sony,tuba", "mediatek,mt6755";
 
-	aliases {
-		serial0 = &uart0;
-	};
-
 	chosen {
 		#address-cells = <2>;
 		#size-cells = <2>;
 		ranges;
-
-		stdout-path = "serial0:921600n8";
 
 		framebuffer0: framebuffer@7e800000 {
 			compatible = "simple-framebuffer";
@@ -33,8 +27,19 @@
 		device_type = "memory";
 		reg = <0 0x40000000 0 0x3e800000>;
 	};
-};
 
-&uart0 {
-	status = "okay";
+	reserved-memory {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		ramoops@44400000 {
+			compatible = "ramoops";
+			reg = <0 0x44400000 0 0x100000>;
+			record-size = <0x20000>;
+			console-size = <0x80000>;
+			ftrace-size = <0x20000>;
+			pmsg-size = <0x20000>;
+		};
+	};
 };
