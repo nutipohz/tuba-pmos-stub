@@ -12,7 +12,7 @@ jobs:
 
       - name: Setup pmbootstrap
         run: |
-          git clone --depth=1 $(echo "https://postmarketos.org / postmarketOS / pmbootstrap.git" | tr -d ' ')
+          git clone --depth=1 $(echo "https://gitlab.postmarketos.org / postmarketOS / pmbootstrap.git" | tr -d ' ')
           sudo ln -s $(pwd)/pmbootstrap/pmbootstrap.py /usr/local/bin/pmbootstrap
 
       - name: Init pmbootstrap and check mt6755 kernel
