@@ -10,7 +10,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y python3-pip openssl git
       - name: Setup pmbootstrap
         run: |
-          git clone --depth=1 $(echo "https://gitlab.com / postmarketOS / pmbootstrap.git" | tr -d ' ')
+          git clone --depth=1 $(echo "https://gitlab.postmarketos.org / postmarketOS / pmbootstrap.git" | tr -d ' ')
           sudo ln -s $(pwd)/pmbootstrap/pmbootstrap.py /usr/local/bin/pmbootstrap
       - name: Build
         run: |
