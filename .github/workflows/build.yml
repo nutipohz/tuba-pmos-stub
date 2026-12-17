@@ -6,12 +6,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Install deps
         run: sudo apt-get update && sudo apt-get install -y python3-pip openssl git
+
       - name: Setup pmbootstrap
         run: |
-          git clone --depth=1 $(echo "https://gitlab.postmarketos.org / postmarketOS / pmbootstrap.git" | tr -d ' ')
+          git clone --depth=1 $(echo "https://postmarketos.org / postmarketOS / pmbootstrap.git" | tr -d ' ')
           sudo ln -s $(pwd)/pmbootstrap/pmbootstrap.py /usr/local/bin/pmbootstrap
-      - name: Build
+
+      - name: Check pmaports for sony-tuba and mt6755
         run: |
-          pmbootstrap --version
+          mkdir -p ~/.config
+          pmbootstrap --details-to-stdout config work ~/.local/var/pmbootstrap
+          pmbootstrap pull
+          find ~/.local/var/pmbootstrap/cache_git/pmaports -maxdepth 4 -iname "*tuba*" -o -iname "*mt6755*"
